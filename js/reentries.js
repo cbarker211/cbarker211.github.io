@@ -404,7 +404,7 @@ async function fetchEventsData() {
     try {
         // Fetch the data from the API (replace with your actual API URL)
         // Data is in tonnes in json files.
-        const response = await fetch(`https://cbarker.pythonanywhere.com/api/reentries?start_date=${startDate}&end_date=${endDate}`); // Replace with your actual API URL
+        const response = await fetch(`https://api.orbitalemissions.org/api/reentries?start_date=${startDate}&end_date=${endDate}`); // Replace with your actual API URL
         const reentryData = await response.json();
         
         all_reentries = {
