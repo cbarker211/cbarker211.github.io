@@ -122,63 +122,6 @@ function cancelPlay() {
     filterlaunches(all_launches);
 }
 
-async function playThroughTime() {
-    if (!all_launches) return;
-
-    const toggle = document.getElementById("timeToggle");
-    toggle.checked = true;          // force annual on
-    timeAggregation = "annual";
-    updateStack(window.lastFilteredData);
-
-    const btn = document.getElementById('playButton');
-
-    if (playState.playing) { cancelPlay(); return; }
-
-    playState.playing = true;
-    const myToken = ++playState.token;
-
-   
-    if (btn) { btn.classList.add('playing'); btn.innerHTML = 'Stop Timelapse'; }
-
-    if (!originalRange) {
-        const handles = slider.noUiSlider.get().map(v => Math.round(Number(v)));
-        originalRange = [handles[0], handles[1]];
-    }
-
-    const lefthandle = originalRange[0];
-    const righthandle = originalRange[1];
-    const firstEnd = Math.min(lefthandle + 11, righthandle);
-    const sleep = (ms) => new Promise(r => setTimeout(r, ms));
-
-    playxaxis = [Math.floor(lefthandle / 12 + 1955) - 0.5, Math.floor(righthandle / 12 + 1955) + 0.5];
-    playYMax = document.getElementById('stackchart').layout.yaxis.range[1];
-
-    for (let endIdx = firstEnd; endIdx <= righthandle; endIdx += 12) {
-        if (myToken !== playState.token) return; // paused / cancelled
-        const e = Math.min(endIdx, righthandle);
-        slider.noUiSlider.set([lefthandle, e]); // visual only; does not refetch
-        startDate = intToDateString(lefthandle);
-        endDate = intToDateString(e, true);
-        filterlaunches(all_launches, {
-            updateTable: false,
-            updatePie: false,
-            updateMapView: false,
-            updateStackChart: true,
-            updateChips: false
-        });
-        await sleep(25);
-    }
-
-    if (myToken === playState.token) {
-        originalRange = null;
-        playYMax = null;
-        playxaxis = null;
-        playState.playing = false;
-        filterlaunches(all_launches);
-        if (btn) { btn.classList.remove('playing'); btn.innerHTML = 'Start Timelapse'; }
-    }
-}
-
 function indexToDate(index) {
     const year = startYear + Math.floor(index / 12);
     const monthIndex = Math.floor(Number(index)) % 12; // 0–11
@@ -1351,8 +1294,6 @@ document.addEventListener('DOMContentLoaded', async () => {
     const daterange = slider.noUiSlider.get();
     startDate = intToDateString(Number(daterange[0]));
     endDate = intToDateString(Number(daterange[1]),true);
-
-    document.getElementById('playButton').addEventListener('click', playThroughTime);
 
     document.getElementById('applyFilters').addEventListener('click', () => {
         if (!all_launches) return;
